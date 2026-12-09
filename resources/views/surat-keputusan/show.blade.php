@@ -334,10 +334,10 @@
     .sk-stempel-banser {
         position: absolute;
         left: 50%;
-        top: -10px;
-        margin-left: -50px;
-        max-height: 85px;
-        max-width: 85px;
+        top: -16px;
+        margin-left: -82px;
+        max-height: 105px;
+        max-width: 105px;
         opacity: 0.9;
         z-index: 3;
     }
@@ -360,10 +360,10 @@
     }
     .sk-stempel-ansor {
         position: absolute;
-        left: 20px;
-        top: -15px;
-        max-height: 85px;
-        max-width: 85px;
+        left: 2px;
+        top: -20px;
+        max-height: 105px;
+        max-width: 105px;
         opacity: 0.9;
         z-index: 3;
     }
@@ -518,7 +518,18 @@
             </div>
         </div>
 
-        <div>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            @if(!empty($surat->kode_verifikasi) && ($qrData = $surat->qrDataUri(56)))
+                <a href="{{ route('verifikasi.surat', $surat->kode_verifikasi) }}" target="_blank"
+                   title="Klik untuk membuka halaman verifikasi keaslian SK"
+                   style="display:inline-flex; align-items:center; gap:8px; padding:4px 10px 4px 4px; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; text-decoration:none; color:var(--ink); font-size:0.76rem;">
+                    <img src="{{ $qrData }}" alt="QR SK" style="width:36px; height:36px; background:#fff; padding:2px; border-radius:4px;">
+                    <span>
+                        <strong style="display:block; color:var(--green);">QR Sah</strong>
+                        <span style="font-family:monospace; color:var(--ink-muted);">{{ $surat->kode_verifikasi }}</span>
+                    </span>
+                </a>
+            @endif
             @if($st === 'draf')
                 <span class="badge badge-gray">Draf Pengonsepan</span>
             @elseif($st === 'verifikasi')

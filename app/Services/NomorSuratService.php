@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\NomorCounter;
 use App\Models\SuratKeluar;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Layanan penomoran otomatis surat keluar SIGAP BANSER Satkorcab Kab. Blitar.
@@ -41,13 +43,16 @@ class NomorSuratService
                 ->where('tahun', $tgl->year)->lockForUpdate()->first();
             $counter->increment('nomor_terakhir');
             $surat->update([
-                'no_urut'     => $counter->nomor_terakhir,
-                'bulan'       => $tgl->month,
-                'tahun'       => $tgl->year,
-                'nomor_surat' => sprintf('%03d/SKC-%s/%s/%d',
+                'no_urut'         => $counter->nomor_terakhir,
+                'bulan'           => $tgl->month,
+                'tahun'           => $tgl->year,
+                'nomor_surat'     => sprintf('%03d/SKC-%s/%s/%d',
                     $counter->nomor_terakhir, $surat->jenis->kode,
                     self::ROMAWI[$tgl->month], $tgl->year),
-                'status'      => 'disetujui',
+                'kode_verifikasi' => $surat->kode_verifikasi ?: strtoupper(Str::random(12)),
+                'status'          => 'disetujui',
+                'disetujui_oleh'  => Auth::id(),
+                'disetujui_pada'  => Carbon::now(),
             ]);
             return $surat->refresh();
         });

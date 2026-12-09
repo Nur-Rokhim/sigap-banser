@@ -31,12 +31,15 @@ class SuratKeluar extends Model
         'bulan',
         'tahun',
         'nomor_surat',
+        'kode_verifikasi',
         'tujuan',
         'perihal',
         'tgl_surat',
         'status',
         'file_pdf',
         'dibuat_oleh',
+        'disetujui_oleh',
+        'disetujui_pada',
     ];
 
     /**
@@ -52,7 +55,35 @@ class SuratKeluar extends Model
         'tahun' => 'integer',
         'tgl_surat' => 'date',
         'dibuat_oleh' => 'integer',
+        'disetujui_oleh' => 'integer',
+        'disetujui_pada' => 'datetime',
     ];
+
+    /**
+     * Hasilkan Data URI SVG QR Code untuk verifikasi keaslian surat.
+     */
+    public function qrDataUri(int $size = 84): ?string
+    {
+        if (empty($this->kode_verifikasi)) {
+            return null;
+        }
+
+        $url = route('verifikasi.surat', $this->kode_verifikasi);
+        $svg = \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+            ->size($size)
+            ->margin(0)
+            ->generate($url);
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
+    /**
+     * Relasi ke pejabat yang menyetujui surat keluar.
+     */
+    public function penyetuju(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disetujui_oleh');
+    }
 
     /**
      * Relasi ke surat masuk yang menjadi acuan dasar penerbitan surat keluar.

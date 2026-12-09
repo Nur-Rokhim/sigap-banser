@@ -9,6 +9,7 @@ use App\Http\Controllers\SuratKeluarController;
 use App\Http\Controllers\AnggotaController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\SuratMasukController;
+use App\Http\Controllers\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +22,9 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman Utama / Landing Page Publik
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+
+// Halaman Publik Verifikasi Keaslian Surat (QR Code)
+Route::get('/verifikasi/{kode}', [VerifikasiController::class, 'surat'])->name('verifikasi.surat');
 
 // Rute Autentikasi (Guest)
 Route::middleware('guest')->group(function () {
@@ -109,7 +113,11 @@ Route::middleware('auth')->group(function () {
     // Modul Anggota BANSER
     Route::get('/anggota', [AnggotaController::class, 'index'])->name('anggota.index');
     Route::get('/anggota/create', [AnggotaController::class, 'create'])->name('anggota.create');
+    Route::get('/anggota/export', [AnggotaController::class, 'export'])->name('anggota.export');
+    Route::get('/anggota/template', [AnggotaController::class, 'template'])->name('anggota.template');
+    Route::post('/anggota/import', [AnggotaController::class, 'import'])->name('anggota.import');
     Route::post('/anggota', [AnggotaController::class, 'store'])->name('anggota.store');
+    Route::get('/anggota/{id}', [AnggotaController::class, 'show'])->name('anggota.show');
     Route::get('/anggota/{id}/edit', [AnggotaController::class, 'edit'])->name('anggota.edit');
     Route::put('/anggota/{id}', [AnggotaController::class, 'update'])->name('anggota.update');
     Route::delete('/anggota/{id}', [AnggotaController::class, 'destroy'])->name('anggota.destroy');

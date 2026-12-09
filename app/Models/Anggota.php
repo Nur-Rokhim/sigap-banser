@@ -18,6 +18,29 @@ class Anggota extends Model
      */
     protected $table = 'anggota';
 
+    public const DIKLAT_OPTIONS = [
+        'Belum Diklat',
+        'Diklatsar',
+        'Susbalan',
+        'Suspim',
+        'Kursus Satsus',
+    ];
+
+    public const SATSUS_OPTIONS = [
+        'Reguler',
+        'PROVOST',
+        'PROTOKOLER',
+        'BAGANA',
+        'BASADA',
+        'BALANTAS',
+        'BARITIM',
+        'BALAKAR',
+    ];
+
+    public const GOLONGAN_DARAH_OPTIONS = ['A', 'B', 'AB', 'O'];
+
+    public const STATUS_OPTIONS = ['Aktif', 'Kaderisasi', 'Nonaktif'];
+
     /**
      * Atribut yang dapat diisi secara massal.
      *
@@ -25,9 +48,25 @@ class Anggota extends Model
      */
     protected $fillable = [
         'nia',
+        'nik',
         'nama',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'jenis_kelamin',
+        'alamat',
+        'no_hp',
+        'golongan_darah',
+        'pendidikan',
+        'pekerjaan',
+        'foto',
         'jabatan',
         'satuan_id',
+        'satsus',
+        'status_keanggotaan',
+        'diklat_terakhir',
+        'tahun_diklat',
+        'pangkat',
+        'dokumen_pendukung',
     ];
 
     /**
@@ -36,7 +75,8 @@ class Anggota extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'satuan_id' => 'integer',
+        'satuan_id'     => 'integer',
+        'tanggal_lahir' => 'date',
     ];
 
     /**

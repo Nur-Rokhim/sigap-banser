@@ -226,12 +226,26 @@
                 Direktori anggota Satkorcab Kab. Blitar — referensi penugasan (ST/SPH)
             </p>
         </div>
-        <a href="{{ route('anggota.create') }}" class="btn btn-primary" id="btn-tambah-anggota">
-            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-            </svg>
-            <span>Tambah Anggota</span>
-        </a>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <a href="{{ route('anggota.export', request()->query()) }}" class="btn btn-secondary" id="btn-export-anggota">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>Ekspor Excel</span>
+            </a>
+            <button type="button" class="btn btn-gold" id="btn-open-import-modal" onclick="document.getElementById('modalImportAnggota').style.display='flex'">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                <span>Impor Excel</span>
+            </button>
+            <a href="{{ route('anggota.create') }}" class="btn btn-primary" id="btn-tambah-anggota">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                <span>Tambah Anggota</span>
+            </a>
+        </div>
     </div>
 
     {{-- Stats --}}
@@ -282,12 +296,24 @@
                    placeholder="Cari nama, NIA, atau jabatan…"
                    autocomplete="off">
         </div>
-        <select name="satuan_id" id="select-satuan-filter" class="form-control" style="min-width:180px; max-width:240px; padding: 9px 12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-alt); font-size:0.88rem; color:var(--ink);" onchange="this.form.submit()">
+        <select name="satuan_id" id="select-satuan-filter" class="form-control" style="min-width:165px; max-width:220px; padding: 9px 12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-alt); font-size:0.86rem; color:var(--ink);" onchange="this.form.submit()">
             <option value="">Semua Satuan</option>
             @foreach($satuanList as $sat)
                 <option value="{{ $sat->id }}" {{ request('satuan_id') == $sat->id ? 'selected' : '' }}>
                     {{ $sat->nama }} ({{ $sat->tingkat }})
                 </option>
+            @endforeach
+        </select>
+        <select name="diklat_terakhir" class="form-control" style="min-width:140px; max-width:180px; padding: 9px 12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-alt); font-size:0.86rem; color:var(--ink);" onchange="this.form.submit()">
+            <option value="">Semua Diklat</option>
+            @foreach(\App\Models\Anggota::DIKLAT_OPTIONS as $dk)
+                <option value="{{ $dk }}" {{ request('diklat_terakhir') === $dk ? 'selected' : '' }}>{{ $dk }}</option>
+            @endforeach
+        </select>
+        <select name="status_keanggotaan" class="form-control" style="min-width:130px; max-width:160px; padding: 9px 12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-alt); font-size:0.86rem; color:var(--ink);" onchange="this.form.submit()">
+            <option value="">Semua Status</option>
+            @foreach(\App\Models\Anggota::STATUS_OPTIONS as $st)
+                <option value="{{ $st }}" {{ request('status_keanggotaan') === $st ? 'selected' : '' }}>{{ $st }}</option>
             @endforeach
         </select>
         <button type="submit" class="btn btn-primary" style="padding: 9px 18px;" id="btn-cari-anggota">
@@ -296,7 +322,7 @@
             </svg>
             Cari
         </button>
-        @if(request('search') || request('satuan_id'))
+        @if(request('search') || request('satuan_id') || request('diklat_terakhir') || request('status_keanggotaan'))
             <a href="{{ route('anggota.index') }}" class="btn btn-secondary" style="padding: 9px 16px;" id="btn-reset-filter">Reset</a>
         @endif
     </form>
@@ -310,9 +336,11 @@
                         <tr>
                             <th style="width: 44px; text-align:center;">#</th>
                             <th>Nama Anggota</th>
-                            <th>Jabatan</th>
-                            <th>Satuan</th>
-                            <th style="width: 100px; text-align:center;">Aksi</th>
+                            <th>Satuan &amp; Jabatan</th>
+                            <th>Satsus &amp; Diklat</th>
+                            <th>No. HP</th>
+                            <th>Status</th>
+                            <th style="width: 130px; text-align:center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -323,27 +351,51 @@
                             </td>
                             <td>
                                 <div class="anggota-name-cell">
-                                    <div class="anggota-avatar">
-                                        {{ strtoupper(substr($item->nama, 0, 1)) }}
-                                    </div>
+                                    @if($item->foto)
+                                        <img src="{{ asset('storage/' . $item->foto) }}" alt="{{ $item->nama }}" class="anggota-avatar" style="object-fit:cover;">
+                                    @else
+                                        <div class="anggota-avatar">
+                                            {{ strtoupper(substr($item->nama, 0, 1)) }}
+                                        </div>
+                                    @endif
                                     <div>
-                                        <div class="anggota-name-text">{{ $item->nama }}</div>
+                                        <a href="{{ route('anggota.show', $item->id) }}" class="anggota-name-text" style="text-decoration:none; color:var(--ink);">{{ $item->nama }}</a>
                                         @if($item->nia)
                                             <div class="anggota-nia-text">NIA: {{ $item->nia }}</div>
                                         @endif
                                     </div>
                                 </div>
                             </td>
-                            <td>{{ $item->jabatan ?? '-' }}</td>
                             <td>
                                 @if($item->satuan)
                                     <span class="badge badge-gray">{{ $item->satuan->nama }}</span>
                                 @else
                                     <span style="color:var(--ink-muted); font-size:0.82rem;">-</span>
                                 @endif
+                                <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:3px;">{{ $item->jabatan ?? '-' }}</div>
+                            </td>
+                            <td>
+                                <div style="font-size:0.85rem; font-weight:600;">{{ $item->satsus ?? '-' }}</div>
+                                <div style="font-size:0.78rem; color:var(--ink-muted);">{{ $item->diklat_terakhir ?? '-' }} {{ $item->tahun_diklat ? '(' . $item->tahun_diklat . ')' : '' }}</div>
+                            </td>
+                            <td style="font-size:0.84rem;">{{ $item->no_hp ?? '-' }}</td>
+                            <td>
+                                @php
+                                    $st = $item->status_keanggotaan ?? 'Aktif';
+                                    $stStyle = $st === 'Aktif' ? 'background:rgba(14,155,74,0.12); color:var(--green);' : ($st === 'Kaderisasi' ? 'background:rgba(201,162,74,0.16); color:var(--gold);' : 'background:rgba(229,35,43,0.12); color:var(--red);');
+                                @endphp
+                                <span style="padding:3px 9px; border-radius:999px; font-size:0.75rem; font-weight:700; {{ $stStyle }}">{{ $st }}</span>
                             </td>
                             <td>
                                 <div class="action-cell" style="justify-content: center;">
+                                    <a href="{{ route('anggota.show', $item->id) }}"
+                                       class="action-btn"
+                                       title="Lihat detail anggota">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                    </a>
                                     <a href="{{ route('anggota.edit', $item->id) }}"
                                        class="action-btn edit"
                                        title="Edit data anggota">
@@ -415,6 +467,44 @@
                 @endif
             </div>
         @endif
+    </div>
+</div>
+
+{{-- Modal Impor Excel --}}
+<div id="modalImportAnggota" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); max-width:480px; width:100%; padding:26px 28px; box-shadow:var(--shadow-lg);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--ink);">Impor Data Anggota dari Excel</h3>
+            <button type="button" onclick="document.getElementById('modalImportAnggota').style.display='none'"
+                    style="background:none; border:none; font-size:1.4rem; color:var(--ink-muted); cursor:pointer;">&times;</button>
+        </div>
+
+        <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:14px; line-height:1.5;">
+            Unggah file Excel (<code>.xlsx</code>, <code>.xls</code>) atau <code>.csv</code> sesuai format template. Anggota dengan NIA yang sudah terdaftar akan diperbarui otomatis.
+        </p>
+
+        <div style="margin-bottom:16px; padding:12px; background:var(--surface-alt); border:1px dashed var(--border); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <span style="font-size:0.82rem; color:var(--ink-muted);">Belum punya formatnya?</span>
+            <a href="{{ route('anggota.template') }}" class="btn btn-secondary" style="padding:6px 12px; font-size:0.8rem;">
+                Unduh Template (.xlsx)
+            </a>
+        </div>
+
+        <form method="POST" action="{{ route('anggota.import') }}" enctype="multipart/form-data">
+            @csrf
+            <div style="margin-bottom:18px;">
+                <label for="file_excel" style="display:block; font-size:0.8rem; font-weight:700; color:var(--ink-muted); text-transform:uppercase; margin-bottom:6px;">
+                    Pilih File Excel / CSV (Maks. 5 MB)
+                </label>
+                <input type="file" name="file_excel" id="file_excel" accept=".xlsx,.xls,.csv" required
+                       style="width:100%; padding:9px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-alt); color:var(--ink); font-size:0.86rem;">
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('modalImportAnggota').style.display='none'">Batal</button>
+                <button type="submit" class="btn btn-primary">Mulai Impor</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection

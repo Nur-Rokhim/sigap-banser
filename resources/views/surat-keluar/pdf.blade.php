@@ -257,10 +257,10 @@
         .stempel-banser-pos {
             position: absolute;
             left: 50%;
-            top: -10px;
-            margin-left: -50px;
-            max-height: 85px;
-            max-width: 85px;
+            top: -16px;
+            margin-left: -82px;
+            max-height: 105px;
+            max-width: 105px;
             opacity: 0.9;
             z-index: 3;
         }
@@ -301,10 +301,10 @@
         }
         .stempel-ansor-pos {
             position: absolute;
-            left: 20px;
-            top: -15px;
-            max-height: 85px;
-            max-width: 85px;
+            left: 2px;
+            top: -20px;
+            max-height: 105px;
+            max-width: 105px;
             opacity: 0.9;
             z-index: 3;
         }
@@ -662,6 +662,22 @@
 
             <div class="ttd-pejabat-nama">{{ $profil->nama_ketua_ansor ?: 'IMAM MALIKI' }}</div>
         </div>
+
+        @if(!empty($surat->kode_verifikasi))
+            @php $qrData = $surat->qrDataUri(68); @endphp
+            @if($qrData)
+                <div style="margin-top: 12px; border-top: 1px dashed #ccc; padding-top: 6px; display: table; width: 100%;">
+                    <div style="display: table-cell; width: 74px; vertical-align: middle;">
+                        <img src="{{ $qrData }}" alt="QR Verifikasi" style="width: 66px; height: 66px;">
+                    </div>
+                    <div style="display: table-cell; vertical-align: middle; font-size: 8.5pt; color: #444; line-height: 1.35;">
+                        <strong>Verifikasi Keaslian Dokumen Digital</strong><br>
+                        Pindai QR Code atau kunjungi tautan verifikasi resmi SIGAP BANSER.<br>
+                        Kode: <span style="font-family: monospace; font-weight: bold;">{{ $surat->kode_verifikasi }}</span>
+                    </div>
+                </div>
+            @endif
+        @endif
     </div>
 </div>
 </body>

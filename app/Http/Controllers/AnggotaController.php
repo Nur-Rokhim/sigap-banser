@@ -2,41 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\AnggotaExport;
+use App\Exports\AnggotaTemplateExport;
+use App\Imports\AnggotaImport;
 use App\Models\Anggota;
 use App\Models\LogAktivitas;
 use App\Models\Satuan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * Controller untuk mengelola data Anggota BANSER Satkorcab.
- * Mencakup registrasi anggota, pencarian, update data, dan hapus data.
- * Data anggota digunakan sebagai referensi penerima Surat Tugas (ST)
- * dan personil dalam Surat Perintah Harian (SPH).
+ * Mencakup registrasi biodata lengkap anggota, pencarian, detail,
+ * unggah foto/dokumen, impor/ekspor Excel, update data, dan hapus data.
  */
 class AnggotaController extends Controller
 {
     /**
-     * Tampilkan daftar anggota dengan pencarian dan paginasi.
+     * Tampilkan daftar anggota dengan pencarian, filter, dan paginasi.
      */
     public function index(Request $request)
     {
         $query = Anggota::with('satuan');
 
-        // Pencarian berdasarkan NIA, nama, atau jabatan
         $search = $request->input('search', $request->input('q'));
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('nia', 'like', "%{$search}%")
+                  ->orWhere('nik', 'like', "%{$search}%")
                   ->orWhere('nama', 'like', "%{$search}%")
-                  ->orWhere('jabatan', 'like', "%{$search}%");
+                  ->orWhere('jabatan', 'like', "%{$search}%")
+                  ->orWhere('no_hp', 'like', "%{$search}%")
+                  ->orWhere('satsus', 'like', "%{$search}%");
             });
         }
 
-        // Filter berdasarkan satuan
         if ($request->filled('satuan_id')) {
             $query->where('satuan_id', $request->input('satuan_id'));
+        }
+
+        if ($request->filled('diklat_terakhir')) {
+            $query->where('diklat_terakhir', $request->input('diklat_terakhir'));
+        }
+
+        if ($request->filled('status_keanggotaan')) {
+            $query->where('status_keanggotaan', $request->input('status_keanggotaan'));
         }
 
         $anggota = $query->orderBy('nama', 'asc')
@@ -65,15 +78,15 @@ class AnggotaController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'nia'       => 'nullable|string|max:30|unique:anggota,nia',
-            'nama'      => 'required|string|max:100',
-            'jabatan'   => 'nullable|string|max:100',
-            'satuan_id' => 'nullable|exists:satuan,id',
-        ], [
-            'nia.unique'       => 'Nomor Induk Anggota (NIA) sudah terdaftar.',
-            'nama.required'    => 'Nama lengkap anggota wajib diisi.',
-        ]);
+        $validated = $this->validateAnggota($request);
+
+        if ($request->hasFile('foto')) {
+            $validated['foto'] = $request->file('foto')->store('anggota/foto', 'public');
+        }
+
+        if ($request->hasFile('dokumen_pendukung')) {
+            $validated['dokumen_pendukung'] = $request->file('dokumen_pendukung')->store('anggota/dokumen', 'public');
+        }
 
         $anggota = Anggota::create($validated);
 
@@ -88,7 +101,7 @@ class AnggotaController extends Controller
     }
 
     /**
-     * Tampilkan detail seorang anggota.
+     * Tampilkan detail biodata lengkap seorang anggota.
      */
     public function show($id)
     {
@@ -115,16 +128,21 @@ class AnggotaController extends Controller
     public function update(Request $request, $id)
     {
         $anggota = Anggota::findOrFail($id);
+        $validated = $this->validateAnggota($request, (int) $id);
 
-        $validated = $request->validate([
-            'nia'       => 'nullable|string|max:30|unique:anggota,nia,' . $id,
-            'nama'      => 'required|string|max:100',
-            'jabatan'   => 'nullable|string|max:100',
-            'satuan_id' => 'nullable|exists:satuan,id',
-        ], [
-            'nia.unique'    => 'Nomor Induk Anggota (NIA) sudah digunakan anggota lain.',
-            'nama.required' => 'Nama lengkap anggota wajib diisi.',
-        ]);
+        if ($request->hasFile('foto')) {
+            if ($anggota->foto) {
+                Storage::disk('public')->delete($anggota->foto);
+            }
+            $validated['foto'] = $request->file('foto')->store('anggota/foto', 'public');
+        }
+
+        if ($request->hasFile('dokumen_pendukung')) {
+            if ($anggota->dokumen_pendukung) {
+                Storage::disk('public')->delete($anggota->dokumen_pendukung);
+            }
+            $validated['dokumen_pendukung'] = $request->file('dokumen_pendukung')->store('anggota/dokumen', 'public');
+        }
 
         $anggota->update($validated);
 
@@ -134,12 +152,12 @@ class AnggotaController extends Controller
             'waktu'   => Carbon::now(),
         ]);
 
-        return redirect()->route('anggota.index')
+        return redirect()->route('anggota.show', $anggota->id)
             ->with('success', "Data anggota {$anggota->nama} berhasil diperbarui.");
     }
 
     /**
-     * Hapus data anggota dari database.
+     * Hapus data anggota dari database beserta berkas lampirannya.
      */
     public function destroy($id)
     {
@@ -147,10 +165,16 @@ class AnggotaController extends Controller
         $nama    = $anggota->nama;
         $nia     = $anggota->nia;
 
-        // Cek apakah anggota memiliki penugasan terkait
         if ($anggota->penerimaTugas()->exists()) {
             return redirect()->back()
                 ->with('error', "Anggota {$nama} tidak dapat dihapus karena memiliki data penugasan (Surat Tugas) yang terkait. Hapus data penugasan terlebih dahulu.");
+        }
+
+        if ($anggota->foto) {
+            Storage::disk('public')->delete($anggota->foto);
+        }
+        if ($anggota->dokumen_pendukung) {
+            Storage::disk('public')->delete($anggota->dokumen_pendukung);
         }
 
         $anggota->delete();
@@ -163,6 +187,58 @@ class AnggotaController extends Controller
 
         return redirect()->route('anggota.index')
             ->with('success', "Data anggota {$nama} berhasil dihapus.");
+    }
+
+    /**
+     * Ekspor daftar anggota ke file Excel (.xlsx) sesuai filter aktif.
+     */
+    public function export(Request $request)
+    {
+        $filename = 'data-anggota-banser-' . date('Ymd-His') . '.xlsx';
+
+        return Excel::download(
+            new AnggotaExport(
+                search: $request->input('search'),
+                satuanId: $request->input('satuan_id'),
+                diklat: $request->input('diklat_terakhir'),
+                status: $request->input('status_keanggotaan'),
+            ),
+            $filename
+        );
+    }
+
+    /**
+     * Unduh template Excel untuk impor massal data anggota.
+     */
+    public function template()
+    {
+        return Excel::download(new AnggotaTemplateExport(), 'template-impor-anggota-banser.xlsx');
+    }
+
+    /**
+     * Impor data anggota secara massal dari file Excel/CSV.
+     */
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file_excel' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+        ], [
+            'file_excel.required' => 'Pilih file Excel/CSV terlebih dahulu.',
+            'file_excel.mimes'    => 'Format file harus berupa .xlsx, .xls, atau .csv.',
+            'file_excel.max'      => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $import = new AnggotaImport();
+        Excel::import($import, $request->file('file_excel'));
+
+        LogAktivitas::create([
+            'user_id' => Auth::id() ?? 1,
+            'aksi'    => "Impor Excel data anggota: {$import->imported} baru, {$import->updated} diperbarui.",
+            'waktu'   => Carbon::now(),
+        ]);
+
+        return redirect()->route('anggota.index')
+            ->with('success', "Impor selesai: {$import->imported} anggota baru ditambahkan, {$import->updated} anggota diperbarui.");
     }
 
     /**
@@ -191,5 +267,43 @@ class AnggotaController extends Controller
             });
 
         return response()->json(['results' => $anggota]);
+    }
+
+    /**
+     * Validasi bersama untuk tambah dan ubah data anggota.
+     */
+    private function validateAnggota(Request $request, ?int $ignoreId = null): array
+    {
+        $niaRule = 'nullable|string|max:30|unique:anggota,nia' . ($ignoreId ? ',' . $ignoreId : '');
+
+        return $request->validate([
+            'nia'                => $niaRule,
+            'nik'                => 'nullable|string|max:20',
+            'nama'               => 'required|string|max:100',
+            'tempat_lahir'       => 'nullable|string|max:100',
+            'tanggal_lahir'      => 'nullable|date',
+            'jenis_kelamin'      => 'nullable|in:L,P',
+            'alamat'             => 'nullable|string|max:1000',
+            'no_hp'              => 'nullable|string|max:25',
+            'golongan_darah'     => 'nullable|in:A,B,AB,O',
+            'pendidikan'         => 'nullable|string|max:50',
+            'pekerjaan'          => 'nullable|string|max:100',
+            'jabatan'            => 'nullable|string|max:100',
+            'satuan_id'          => 'nullable|exists:satuan,id',
+            'satsus'             => 'nullable|string|max:60',
+            'status_keanggotaan' => 'nullable|string|max:30',
+            'diklat_terakhir'    => 'nullable|string|max:60',
+            'tahun_diklat'       => 'nullable|string|max:10',
+            'pangkat'            => 'nullable|string|max:60',
+            'foto'               => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'dokumen_pendukung'  => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ], [
+            'nia.unique'              => 'Nomor Induk Anggota (NIA) sudah terdaftar pada anggota lain.',
+            'nama.required'           => 'Nama lengkap anggota wajib diisi.',
+            'foto.image'              => 'File foto harus berupa gambar (JPG, PNG, WEBP).',
+            'foto.max'                => 'Ukuran foto maksimal 2 MB.',
+            'dokumen_pendukung.mimes' => 'Dokumen pendukung harus berformat PDF, JPG, atau PNG.',
+            'dokumen_pendukung.max'   => 'Ukuran dokumen pendukung maksimal 5 MB.',
+        ]);
     }
 }

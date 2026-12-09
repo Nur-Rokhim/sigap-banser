@@ -265,10 +265,10 @@
         .sk-stempel-banser {
             position: absolute;
             left: 50%;
-            top: -10px;
-            margin-left: -48px;
-            max-height: 80px;
-            max-width: 80px;
+            top: -16px;
+            margin-left: -78px;
+            max-height: 100px;
+            max-width: 100px;
             opacity: 0.9;
             z-index: 3;
         }
@@ -292,10 +292,10 @@
         }
         .sk-stempel-ansor {
             position: absolute;
-            left: 20px;
-            top: -12px;
-            max-height: 80px;
-            max-width: 80px;
+            left: 4px;
+            top: -18px;
+            max-height: 100px;
+            max-width: 100px;
             opacity: 0.9;
             z-index: 3;
         }
@@ -576,6 +576,22 @@
 
             <div class="sk-pejabat-name">{{ $profil->nama_ketua_ansor ?: 'IMAM MALIKI' }}</div>
         </div>
+
+        @if(!empty($sk->kode_verifikasi))
+            @php $qrData = $sk->qrDataUri(68); @endphp
+            @if($qrData)
+                <div style="margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 6px; display: table; width: 100%;">
+                    <div style="display: table-cell; width: 74px; vertical-align: middle;">
+                        <img src="{{ $qrData }}" alt="QR Verifikasi" style="width: 66px; height: 66px;">
+                    </div>
+                    <div style="display: table-cell; vertical-align: middle; font-size: 8.5pt; color: #444; line-height: 1.35;">
+                        <strong>Verifikasi Keaslian SK Digital</strong><br>
+                        Pindai QR Code ini untuk memvalidasi keabsahan Surat Keputusan di SIGAP BANSER.<br>
+                        Kode: <span style="font-family: monospace; font-weight: bold;">{{ $sk->kode_verifikasi }}</span>
+                    </div>
+                </div>
+            @endif
+        @endif
     </div>
 
     <!-- 9. TEMBUSAN -->

@@ -130,11 +130,23 @@
         <div class="card-body">
             <!-- Maroon Box with Yellow Digits (Surat Number Box if assigned) -->
             @if(!empty($item->nomor_surat))
-                <div style="margin-bottom: 24px;">
-                    <div class="surat-number-box" style="width: 100%;">
+                <div style="margin-bottom: 24px; display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap;">
+                    <div class="surat-number-box" style="flex: 1; min-width: 240px;">
                         <span class="label">Nomor Resmi Surat Keluar</span>
                         <span class="number">{{ $item->nomor_surat }}</span>
                     </div>
+                    @if(!empty($item->kode_verifikasi) && ($qrData = $item->qrDataUri(80)))
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-md);">
+                            <img src="{{ $qrData }}" alt="QR Verifikasi" style="width: 68px; height: 68px; background:#fff; padding:4px; border-radius:6px; border:1px solid var(--border);">
+                            <div style="font-size: 0.78rem;">
+                                <div style="font-weight: 800; color: var(--green);">QR Keaslian Aktif</div>
+                                <div style="font-family: monospace; color: var(--ink-muted); margin: 2px 0 6px;">{{ $item->kode_verifikasi }}</div>
+                                <a href="{{ route('verifikasi.surat', $item->kode_verifikasi) }}" target="_blank" style="color: var(--accent); font-weight: 700; text-decoration: none;">
+                                    Buka Halaman Verifikasi &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             @else
                 <div style="margin-bottom: 24px; padding: 14px 18px; background-color: var(--surface-alt); border: 1.5px dashed var(--border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;">

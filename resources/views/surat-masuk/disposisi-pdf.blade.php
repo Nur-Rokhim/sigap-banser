@@ -228,10 +228,10 @@
         .stempel-img {
             position: absolute;
             left: 50%;
-            top: -10px;
-            margin-left: -40px;
-            max-height: 70px;
-            max-width: 70px;
+            top: -14px;
+            margin-left: -70px;
+            max-height: 88px;
+            max-width: 88px;
             opacity: 0.85;
             z-index: 3;
         }

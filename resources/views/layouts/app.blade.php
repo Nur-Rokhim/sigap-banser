@@ -1466,15 +1466,13 @@
                class="sidebar-item sipena-item"
                data-label="Admin Diklatsar"
                title="Buka Aplikasi Admin Diklatsar">
-                <div class="sipena-icon-wrap">
+                <div class="sipena-icon-wrap" style="box-shadow: none; border-radius: 0; overflow: visible;">
                     <img src="{{ asset('images/admin-diklatsar-logo.png') }}"
                          alt="Admin Diklatsar"
-                         class="sipena-icon-img">
+                         class="sipena-icon-img"
+                         style="object-fit: contain;">
                 </div>
                 <span class="sidebar-item-text" style="color: rgba(255,220,160,0.9); font-weight: 700;">Admin Diklatsar</span>
-                <svg class="sidebar-item-ext" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                </svg>
             </a>
 
             <div class="sidebar-divider"></div>
