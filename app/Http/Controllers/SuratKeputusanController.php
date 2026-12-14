@@ -41,8 +41,11 @@ class SuratKeputusanController extends Controller
     {
         $jenisSk = $this->getJenisSk();
 
-        $query = SuratKeluar::with(['jenis', 'pembuat', 'detailSk', 'suratMasuk'])
-            ->where('jenis_surat_id', $jenisSk->id);
+        $query = $this->scopeQueryBySatuan(
+            SuratKeluar::with(['jenis', 'pembuat', 'detailSk', 'suratMasuk'])
+                ->where('jenis_surat_id', $jenisSk->id),
+            'dibuat_oleh'
+        );
 
         // Filter pencarian berdasarkan nomor surat, tentang/perihal
         $search = $request->input('search', $request->input('q'));
@@ -221,6 +224,7 @@ class SuratKeputusanController extends Controller
             'detailSk',
             'suratMasuk'
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dibuat_oleh);
 
         $profil = Profil::getProfil();
 
@@ -241,6 +245,7 @@ class SuratKeputusanController extends Controller
             'detailSk',
             'suratMasuk'
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dibuat_oleh);
 
         $userRole = strtolower(Auth::user()->role ?? '');
         $canEdit  = in_array($userRole, ['super_admin', 'admin_adminpers', 'admin', 'kasetma', 'adminpers', 'kasatkorcab']);
@@ -268,6 +273,7 @@ class SuratKeputusanController extends Controller
     public function update(Request $request, $id)
     {
         $surat = SuratKeluar::with('detailSk')->findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dibuat_oleh);
 
         $validated = $request->validate([
             'tentang'        => 'required|string|max:255',
@@ -330,6 +336,7 @@ class SuratKeputusanController extends Controller
     public function destroy($id)
     {
         $surat = SuratKeluar::findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dibuat_oleh);
         $nomor = $surat->nomor_surat ?? ('SK ID #' . $surat->id);
 
         DB::transaction(function () use ($surat) {
@@ -433,6 +440,7 @@ class SuratKeputusanController extends Controller
             'detailSk',
             'suratMasuk'
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dibuat_oleh);
 
         $sk = $surat->detailSk;
         $profil = Profil::getProfil();

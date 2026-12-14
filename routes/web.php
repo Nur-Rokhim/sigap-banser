@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditBackupController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
@@ -43,6 +44,13 @@ Route::middleware('auth')->group(function () {
     // Laporan Rekap Persuratan
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
+    Route::get('/laporan/excel', [LaporanController::class, 'excel'])->name('laporan.excel');
+
+    // Audit Trail & Backup Database (khusus Superadmin)
+    Route::middleware('role:super_admin')->group(function () {
+        Route::get('/audit-backup', [AuditBackupController::class, 'index'])->name('audit-backup.index');
+        Route::post('/audit-backup/backup', [AuditBackupController::class, 'backup'])->name('audit-backup.backup');
+    });
 
     // Modul Surat Masuk
     Route::get('/surat-masuk', [SuratMasukController::class, 'index'])->name('surat-masuk.index');

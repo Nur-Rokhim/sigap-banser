@@ -36,7 +36,10 @@ class SuratKeluarController extends Controller
      */
     public function index(Request $request)
     {
-        $query = SuratKeluar::with(['jenis', 'pembuat', 'suratMasuk']);
+        $query = $this->scopeQueryBySatuan(
+            SuratKeluar::with(['jenis', 'pembuat', 'suratMasuk']),
+            'dibuat_oleh'
+        );
 
         // Filter pencarian berdasarkan nomor surat, tujuan, perihal, atau acuan surat masuk
         $search = $request->input('search', $request->input('q'));
@@ -115,10 +118,11 @@ class SuratKeluarController extends Controller
             'detailTugas',
             'penerimaTugas.anggota',
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($suratKeluar->dibuat_oleh);
 
         // Hanya draf yang boleh diedit; super_admin, adminpers, kasetma, kasatkorcab boleh edit
         $userRole = strtolower(Auth::user()->role ?? '');
-        $canEdit  = in_array($userRole, ['super_admin', 'admin_adminpers', 'admin', 'kasetma', 'adminpers', 'kasatkorcab']);
+        $canEdit  = in_array($userRole, ['super_admin', 'admin_adminpers', 'admin', 'kasetma', 'adminpers', 'kasatkorcab', 'admin_satkoryon']);
 
         if ($suratKeluar->jenis && $suratKeluar->jenis->kode === 'SK') {
             return redirect()->route('surat-keputusan.edit', $id);
@@ -483,6 +487,7 @@ class SuratKeluarController extends Controller
             'detailTugas',
             'penerimaTugas.anggota',
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($suratKeluar->dibuat_oleh);
 
         if ($suratKeluar->jenis && $suratKeluar->jenis->kode === 'SK') {
             return redirect()->route('surat-keputusan.show', $id);
@@ -695,6 +700,7 @@ class SuratKeluarController extends Controller
 
         // Pembaruan data isian surat keluar dari form edit
         $surat = SuratKeluar::findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dibuat_oleh);
 
         $validated = $request->validate([
             'tujuan'         => 'required|string|max:255',
@@ -770,6 +776,7 @@ class SuratKeluarController extends Controller
     public function destroy($id)
     {
         $surat = SuratKeluar::findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dibuat_oleh);
         $nomorSurat = $surat->nomor_surat ?: ('Draf ID #' . $surat->id);
         $perihal = $surat->perihal;
 

@@ -1507,6 +1507,18 @@
                 <span class="sidebar-item-text">Pengaturan Akun</span>
             </a>
 
+            @if(strtolower(Auth::user()->role ?? '') === 'super_admin')
+                <a href="{{ route('audit-backup.index') }}"
+                   class="sidebar-item {{ request()->routeIs('audit-backup.*') ? 'active' : '' }}"
+                   data-label="Audit & Backup"
+                   title="Audit Trail Log Aktivitas & Backup Database">
+                    <svg class="sidebar-item-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="sidebar-item-text">Audit &amp; Backup</span>
+                </a>
+            @endif
+
         </nav>
 
         {{-- Footer / User Info --}}

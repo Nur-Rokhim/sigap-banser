@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\LaporanPersuratanExport;
 use App\Models\JenisSurat;
 use App\Models\SuratKeluar;
 use App\Models\SuratMasuk;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * Controller Laporan Rekap Persuratan SIGAP BANSER.
@@ -185,5 +187,22 @@ class LaporanController extends Controller
         ))->setPaper([0, 0, 609.45, 935.43], 'portrait');
 
         return $pdf->stream('Laporan-Persuratan-' . str_replace(' ', '-', $judulPeriode) . '.pdf');
+    }
+
+    /**
+     * Ekspor laporan rekap persuratan ke file Excel (.xlsx).
+     */
+    public function excel(Request $request)
+    {
+        $tahun = (int) $request->input('tahun', Carbon::now()->year);
+        $bulan = (string) $request->input('bulan', '');
+        $jenis = (string) $request->input('jenis', '');
+
+        $filename = 'Laporan-Persuratan-' . $tahun . ($bulan !== '' ? "-B{$bulan}" : '') . '.xlsx';
+
+        return Excel::download(
+            new LaporanPersuratanExport($tahun, $bulan, $jenis),
+            $filename
+        );
     }
 }

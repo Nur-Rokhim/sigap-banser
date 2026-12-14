@@ -398,6 +398,7 @@
                                         'kasatkorcab' => 'Kasatkorcab (Verifikator)',
                                         'kasetma'     => 'Kasetma (Verifikator)',
                                         'adminpers', 'admin_adminpers' => 'Ka. Biro Adminpers (User Edit)',
+                                        'admin_satkoryon' => 'Admin Satkoryon (Wilayah)',
                                         'super_admin' => 'Super Administrator (Verifikator)',
                                         'pimpinan'    => 'Pimpinan (Verifikator)',
                                         default       => ucfirst($user->role ?? 'Anggota'),
@@ -547,6 +548,7 @@
                                                     'kasatkorcab' => 'Kasatkorcab (Verifikator)',
                                                     'kasetma'     => 'Kasetma (Verifikator)',
                                                     'adminpers', 'admin_adminpers' => 'Ka. Biro Adminpers (User Edit)',
+                                                    'admin_satkoryon' => 'Admin Satkoryon (Wilayah)',
                                                     'pimpinan'    => 'Pimpinan (Verifikator)',
                                                     default       => ucfirst($usr->role ?? 'Anggota'),
                                                 };
@@ -650,6 +652,7 @@
                                     <option value="kasetma">Kasetma (Verifikator)</option>
                                     <option value="kasatkorcab">Kasatkorcab (Verifikator)</option>
                                     <option value="pimpinan">Pimpinan (Verifikator)</option>
+                                    <option value="admin_satkoryon">Admin Satkoryon (Wilayah)</option>
                                     <option value="super_admin">Super Administrator</option>
                                 </select>
                             </div>
@@ -725,6 +728,7 @@
                                     <option value="kasetma">Kasetma (Verifikator)</option>
                                     <option value="kasatkorcab">Kasatkorcab (Verifikator)</option>
                                     <option value="pimpinan">Pimpinan (Verifikator)</option>
+                                    <option value="admin_satkoryon">Admin Satkoryon (Wilayah)</option>
                                     <option value="super_admin">Super Administrator</option>
                                 </select>
                             </div>

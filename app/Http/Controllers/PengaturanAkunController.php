@@ -134,7 +134,7 @@ class PengaturanAkunController extends Controller
             'name'      => ['required', 'string', 'max:100'],
             'username'  => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
             'email'     => ['nullable', 'email', 'max:150', 'unique:users,email'],
-            'role'      => ['required', 'string', Rule::in(['super_admin', 'kasatkorcab', 'kasetma', 'adminpers', 'admin_adminpers', 'pimpinan', 'anggota'])],
+            'role'      => ['required', 'string', Rule::in(['super_admin', 'kasatkorcab', 'kasetma', 'adminpers', 'admin_adminpers', 'admin_satkoryon', 'pimpinan', 'anggota'])],
             'password'  => ['required', 'string', 'min:8', 'confirmed'],
             'satuan_id' => ['nullable', 'exists:satuan,id'],
             'aktif'     => ['nullable', 'boolean'],
@@ -189,7 +189,7 @@ class PengaturanAkunController extends Controller
             'name'      => ['required', 'string', 'max:100'],
             'username'  => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($targetUser->id)],
             'email'     => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($targetUser->id)],
-            'role'      => ['required', 'string', Rule::in(['super_admin', 'kasatkorcab', 'kasetma', 'adminpers', 'admin_adminpers', 'pimpinan', 'anggota'])],
+            'role'      => ['required', 'string', Rule::in(['super_admin', 'kasatkorcab', 'kasetma', 'adminpers', 'admin_adminpers', 'admin_satkoryon', 'pimpinan', 'anggota'])],
             'satuan_id' => ['nullable', 'exists:satuan,id'],
             'aktif'     => ['required', 'boolean'],
         ], [

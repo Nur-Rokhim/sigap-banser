@@ -29,7 +29,7 @@ class SuratMasukController extends Controller
      */
     public function index(Request $request)
     {
-        $query = SuratMasuk::query();
+        $query = $this->scopeQueryBySatuan(SuratMasuk::query(), 'dicatat_oleh');
 
         // Pencarian berdasarkan nomor surat, pengirim, atau perihal
         $search = $request->input('search', $request->input('q'));
@@ -183,6 +183,7 @@ class SuratMasukController extends Controller
             'disposisi.dariUser',
             'disposisi.kepadaUser',
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($suratMasuk->dicatat_oleh);
 
         // Alias atribut untuk Blade
         $suratMasuk->nomor_surat = $suratMasuk->no_surat;
@@ -211,6 +212,7 @@ class SuratMasukController extends Controller
     public function edit($id)
     {
         $suratMasuk = SuratMasuk::findOrFail($id);
+        $this->authorizeSatuanAccess($suratMasuk->dicatat_oleh);
 
         // Alias atribut untuk Blade
         $suratMasuk->nomor_surat    = $suratMasuk->no_surat;
@@ -231,6 +233,7 @@ class SuratMasukController extends Controller
     public function update(Request $request, $id)
     {
         $surat = SuratMasuk::findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dicatat_oleh);
 
         // Normalisasi input field
         $request->merge([
@@ -433,6 +436,7 @@ class SuratMasukController extends Controller
     public function destroy($id)
     {
         $surat = SuratMasuk::findOrFail($id);
+        $this->authorizeSatuanAccess($surat->dicatat_oleh);
         $nomorSurat = $surat->no_surat ?: ('Surat ID #' . $surat->id);
 
         // Hapus file scan jika tersimpan
@@ -472,6 +476,7 @@ class SuratMasukController extends Controller
             'disposisi.dariUser',
             'disposisi.kepadaUser',
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($suratMasuk->dicatat_oleh);
 
         $profil = Profil::getProfil();
 
@@ -495,6 +500,7 @@ class SuratMasukController extends Controller
             'disposisi.dariUser',
             'disposisi.kepadaUser',
         ])->findOrFail($id);
+        $this->authorizeSatuanAccess($suratMasuk->dicatat_oleh);
 
         $profil = Profil::getProfil();
 
