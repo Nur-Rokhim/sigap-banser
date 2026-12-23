@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditBackupController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KabarGerakanController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ProfilController;
@@ -27,6 +28,9 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 // Halaman Publik Verifikasi Keaslian Surat (QR Code)
 Route::get('/verifikasi/{kode}', [VerifikasiController::class, 'surat'])->name('verifikasi.surat');
 
+// Halaman Publik Detail Kabar Gerakan
+Route::get('/kabar/{slug}', [KabarGerakanController::class, 'publikShow'])->name('kabar.publik.show');
+
 // Rute Autentikasi (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -50,6 +54,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:super_admin')->group(function () {
         Route::get('/audit-backup', [AuditBackupController::class, 'index'])->name('audit-backup.index');
         Route::post('/audit-backup/backup', [AuditBackupController::class, 'backup'])->name('audit-backup.backup');
+    });
+
+    // Modul Kabar Gerakan (khusus Superadmin, Kasatkorcab, Kasetma, dan Adminpers)
+    Route::middleware('role:super_admin,kasatkorcab,kasetma,adminpers,admin_adminpers,admin')->group(function () {
+        Route::get('/kabar-gerakan', [KabarGerakanController::class, 'index'])->name('kabar-gerakan.index');
+        Route::get('/kabar-gerakan/create', [KabarGerakanController::class, 'create'])->name('kabar-gerakan.create');
+        Route::post('/kabar-gerakan', [KabarGerakanController::class, 'store'])->name('kabar-gerakan.store');
+        Route::get('/kabar-gerakan/{id}/edit', [KabarGerakanController::class, 'edit'])->name('kabar-gerakan.edit');
+        Route::put('/kabar-gerakan/{id}', [KabarGerakanController::class, 'update'])->name('kabar-gerakan.update');
+        Route::delete('/kabar-gerakan/{id}', [KabarGerakanController::class, 'destroy'])->name('kabar-gerakan.destroy');
     });
 
     // Modul Surat Masuk

@@ -998,6 +998,248 @@
         }
 
         /* ═══════════════════════════════════════════════
+           KABAR GERAKAN & CAROUSEL GALERI KEGIATAN
+        ═══════════════════════════════════════════════ */
+        .kabar-section {
+            padding: 60px 0 80px 0;
+            position: relative;
+        }
+        .kabar-carousel-wrap {
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid rgba(245, 192, 66, 0.3);
+            background: rgba(12, 5, 8, 0.9);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            margin-bottom: 36px;
+        }
+        .kabar-carousel-track {
+            display: flex;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .kabar-slide {
+            min-width: 100%;
+            height: 410px;
+            position: relative;
+            overflow: hidden;
+        }
+        .kabar-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scale(1);
+            transition: transform 0.8s ease;
+        }
+        .kabar-slide.is-active img {
+            animation: kabarKenBurns 7s ease-in-out infinite alternate;
+        }
+        @keyframes kabarKenBurns {
+            0%   { transform: scale(1) translate3d(0, 0, 0); }
+            100% { transform: scale(1.09) translate3d(-1.2%, -1%, 0); }
+        }
+        .kabar-slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(7,3,5,0.12) 0%, rgba(7,3,5,0.45) 45%, rgba(7,3,5,0.92) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 28px 34px;
+        }
+        .kabar-slide.is-active .kabar-slide-meta,
+        .kabar-slide.is-active .kabar-slide-title,
+        .kabar-slide.is-active .kabar-card-link {
+            animation: kabarFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .kabar-slide.is-active .kabar-slide-title { animation-delay: 0.08s; }
+        .kabar-slide.is-active .kabar-card-link { animation-delay: 0.16s; }
+        @keyframes kabarFadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .kabar-progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-red), var(--neon-gold), var(--neon-green));
+            z-index: 12;
+        }
+        .kabar-progress-bar.running {
+            animation: kabarProgress 4.5s linear forwards;
+        }
+        @keyframes kabarProgress {
+            from { width: 0%; }
+            to   { width: 100%; }
+        }
+        .kabar-slide-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--neon-gold);
+        }
+        .kabar-slide-badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(142, 27, 34, 0.85);
+            border: 1px solid rgba(245, 192, 66, 0.45);
+            color: #FFF;
+            font-weight: 700;
+        }
+        .kabar-slide-title {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+        .kabar-carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(245, 192, 66, 0.45);
+            background: rgba(10, 4, 7, 0.72);
+            color: #FFFFFF;
+            font-size: 1.35rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: all 0.25s ease;
+        }
+        .kabar-carousel-btn:hover {
+            background: rgba(142, 27, 34, 0.9);
+            border-color: var(--neon-gold);
+        }
+        .kabar-carousel-btn.prev { left: 16px; }
+        .kabar-carousel-btn.next { right: 16px; }
+        .kabar-carousel-dots {
+            position: absolute;
+            bottom: 16px;
+            right: 24px;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+        }
+        .kabar-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.35);
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .kabar-dot.active {
+            width: 26px;
+            background: var(--neon-gold);
+        }
+        .kabar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .kabar-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(22px);
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        .kabar-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-glow);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+        }
+        .kabar-card-img {
+            height: 190px;
+            position: relative;
+            background: linear-gradient(135deg, #3B0910, #160508);
+            overflow: hidden;
+        }
+        .kabar-card-img::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            transform: skewX(-22deg);
+            transition: left 0.75s ease;
+            pointer-events: none;
+        }
+        .kabar-card:hover .kabar-card-img::after {
+            left: 140%;
+        }
+        .kabar-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+        }
+        .kabar-card:hover .kabar-card-img img {
+            transform: scale(1.09) rotate(0.6deg);
+            filter: brightness(1.08);
+        }
+        .kabar-card-body {
+            padding: 20px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .kabar-card-title {
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+            line-height: 1.35;
+        }
+        .kabar-card-excerpt {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            flex: 1;
+        }
+        .kabar-card-link {
+            color: var(--neon-gold);
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        @media (max-width: 1024px) {
+            .kabar-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .kabar-slide { height: 280px; }
+            .kabar-slide-overlay { padding: 18px 20px; }
+            .kabar-slide-title { font-size: 1.15rem; }
+            .kabar-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ═══════════════════════════════════════════════
            ORGANIZATION PROFIL / KASATKORCAB QUOTE
         ═══════════════════════════════════════════════ */
         .org-section {
@@ -1252,6 +1494,7 @@
 
                 <ul class="nav-menu" id="navMenu">
                     <li><a href="#beranda" class="nav-link">Beranda</a></li>
+                    <li><a href="#kabar-gerakan" class="nav-link">Kabar Gerakan</a></li>
                     <li><a href="#fitur" class="nav-link">Modul Fitur</a></li>
                     <li><a href="#satuan-khusus" class="nav-link">Satuan Khusus</a></li>
                     <li><a href="#alur" class="nav-link">Alur Surat</a></li>
@@ -1520,6 +1763,115 @@
                     </div>
 
                 </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════
+             KABAR GERAKAN & GALERI KEGIATAN BERGULIR
+        ═══════════════════════════════════════════════ -->
+        <section class="kabar-section" id="kabar-gerakan">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag">
+                        <span>KABAR GERAKAN KEBANSERAN</span>
+                    </div>
+                    <h2 class="section-title">
+                        Berita &amp; Dokumentasi <span class="section-title-gradient">Satkorcab Blitar</span>
+                    </h2>
+                    <p class="section-sub">
+                        Informasi terkini seputar giat pengamanan, kemanusiaan, kaderisasi, dan kiprah pengabdian BANSER di Kabupaten Blitar.
+                    </p>
+                </div>
+
+                @if(!empty($galeriSlides) && count($galeriSlides) > 0)
+                    <div class="kabar-carousel-wrap" id="kabarCarousel">
+                        <div class="kabar-carousel-track" id="kabarCarouselTrack">
+                            @foreach($galeriSlides as $idx => $slide)
+                                <div class="kabar-slide {{ $idx === 0 ? 'is-active' : '' }}">
+                                    <img src="{{ $slide['url'] }}" alt="{{ $slide['judul'] }}">
+                                    <div class="kabar-slide-overlay">
+                                        <div class="kabar-slide-meta">
+                                            <span class="kabar-slide-badge">{{ $slide['kategori'] }}</span>
+                                            <span>{{ $slide['tanggal'] }}</span>
+                                            @if(!empty($slide['lokasi']))
+                                                <span>• {{ $slide['lokasi'] }}</span>
+                                            @endif
+                                        </div>
+                                        <h3 class="kabar-slide-title">{{ $slide['judul'] }}</h3>
+                                        <a href="{{ route('kabar.publik.show', $slide['slug']) }}" class="kabar-card-link">
+                                            <span>Baca Laporan Kegiatan</span>
+                                            <span>&rarr;</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        @if(count($galeriSlides) > 1)
+                            <div class="kabar-progress-bar" id="kabarProgressBar"></div>
+                            <button type="button" class="kabar-carousel-btn prev" id="kabarPrevBtn" aria-label="Foto Sebelumnya">&#8249;</button>
+                            <button type="button" class="kabar-carousel-btn next" id="kabarNextBtn" aria-label="Foto Berikutnya">&#8250;</button>
+                            <div class="kabar-carousel-dots" id="kabarCarouselDots">
+                                @foreach($galeriSlides as $idx => $slide)
+                                    <button type="button" class="kabar-dot {{ $idx === 0 ? 'active' : '' }}" data-slide="{{ $idx }}" aria-label="Slide {{ $idx + 1 }}"></button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                @if(isset($kabarGerakan) && $kabarGerakan->count() > 0)
+                    <div class="kabar-grid">
+                        @foreach($kabarGerakan as $kabar)
+                            @php $fotos = $kabar->semuaFoto(); @endphp
+                            <article class="kabar-card">
+                                <div class="kabar-card-img">
+                                    @if(!empty($fotos))
+                                        <img src="{{ asset('storage/' . $fotos[0]) }}" alt="{{ $kabar->judul }}">
+                                    @else
+                                        <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:rgba(245,192,66,0.45); font-family:var(--font-mono); font-size:0.8rem;">
+                                            SATKORCAB KAB. BLITAR
+                                        </div>
+                                    @endif
+                                    <span style="position:absolute; top:12px; left:12px; padding:4px 10px; border-radius:999px; font-size:0.72rem; font-weight:700; background:rgba(90,14,20,0.88); color:var(--neon-gold); border:1px solid rgba(245,192,66,0.35);">
+                                        {{ $kabar->kategori }}
+                                    </span>
+                                    @if(count($fotos) > 1)
+                                        <span style="position:absolute; bottom:10px; right:10px; padding:3px 9px; border-radius:999px; font-size:0.7rem; font-family:var(--font-mono); background:rgba(7,3,5,0.82); color:#fff;">
+                                            {{ count($fotos) }} Foto
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div class="kabar-card-body">
+                                    <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--neon-gold); margin-bottom:8px;">
+                                        {{ $kabar->tanggal_kegiatan ? $kabar->tanggal_kegiatan->translatedFormat('d M Y') : $kabar->created_at?->translatedFormat('d M Y') }}
+                                        @if($kabar->lokasi)
+                                            • {{ $kabar->lokasi }}
+                                        @endif
+                                    </div>
+                                    <h3 class="kabar-card-title">{{ $kabar->judul }}</h3>
+                                    <p class="kabar-card-excerpt">
+                                        {{ \Illuminate\Support\Str::limit($kabar->ringkasan ?: strip_tags($kabar->isi), 125) }}
+                                    </p>
+                                    <a href="{{ route('kabar.publik.show', $kabar->slug) }}" class="kabar-card-link">
+                                        <span>Selengkapnya</span>
+                                        <span>&rarr;</span>
+                                    </a>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div style="background:var(--bg-card); border:1px dashed rgba(201,162,74,0.3); border-radius:18px; padding:34px 24px; text-align:center; color:var(--text-muted);">
+                        <div style="font-family:var(--font-display); font-size:1.15rem; font-weight:800; color:#fff; margin-bottom:6px;">
+                            Kabar Gerakan Segera Hadir
+                        </div>
+                        <p style="font-size:0.9rem; margin:0;">
+                            Berita dan dokumentasi kegiatan kebanseran Satkorcab Kab. Blitar yang dipublikasikan melalui portal internal akan otomatis tampil di sini.
+                        </p>
+                    </div>
+                @endif
             </div>
         </section>
 
@@ -2097,6 +2449,61 @@
                 requestAnimationFrame(animate);
             }
             animate();
+        }
+
+        // Kabar Gerakan Auto-Scrolling Photo Carousel
+        const carouselTrack = document.getElementById('kabarCarouselTrack');
+        if (carouselTrack) {
+            const slides = carouselTrack.querySelectorAll('.kabar-slide');
+            const dots = document.querySelectorAll('#kabarCarouselDots .kabar-dot');
+            const prevBtn = document.getElementById('kabarPrevBtn');
+            const nextBtn = document.getElementById('kabarNextBtn');
+            const carouselWrap = document.getElementById('kabarCarousel');
+            const progressBar = document.getElementById('kabarProgressBar');
+            let currentSlide = 0;
+            let slideTimer = null;
+
+            function restartProgress() {
+                if (!progressBar || slides.length <= 1) return;
+                progressBar.classList.remove('running');
+                void progressBar.offsetWidth;
+                progressBar.classList.add('running');
+            }
+
+            function goToSlide(index) {
+                if (slides.length === 0) return;
+                currentSlide = (index + slides.length) % slides.length;
+                carouselTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+                slides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === currentSlide));
+                dots.forEach((dot, idx) => dot.classList.toggle('active', idx === currentSlide));
+                restartProgress();
+            }
+
+            function startAutoSlide() {
+                if (slides.length <= 1) return;
+                stopAutoSlide();
+                restartProgress();
+                slideTimer = setInterval(() => goToSlide(currentSlide + 1), 4500);
+            }
+
+            function stopAutoSlide() {
+                if (slideTimer) clearInterval(slideTimer);
+                if (progressBar) progressBar.classList.remove('running');
+            }
+
+            if (prevBtn) prevBtn.addEventListener('click', () => { goToSlide(currentSlide - 1); startAutoSlide(); });
+            if (nextBtn) nextBtn.addEventListener('click', () => { goToSlide(currentSlide + 1); startAutoSlide(); });
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    goToSlide(parseInt(dot.getAttribute('data-slide') || '0', 10));
+                    startAutoSlide();
+                });
+            });
+            if (carouselWrap) {
+                carouselWrap.addEventListener('mouseenter', stopAutoSlide);
+                carouselWrap.addEventListener('mouseleave', startAutoSlide);
+            }
+            startAutoSlide();
         }
     </script>
 </body>

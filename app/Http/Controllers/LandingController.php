@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Anggota;
+use App\Models\KabarGerakan;
 use App\Models\Profil;
 use App\Models\Satuan;
 use App\Models\SuratKeluar;
@@ -37,6 +38,31 @@ class LandingController extends Controller
             'total_satuan'       => $totalSatuan,
         ];
 
-        return view('landing.index', compact('profil', 'stats'));
+        // Ambil Kabar Gerakan terbit beserta kumpulan foto kegiatan untuk carousel bergulir
+        $kabarGerakan = KabarGerakan::with('penulis')
+            ->where('status', 'terbit')
+            ->orderByDesc('unggulan')
+            ->orderByDesc('tanggal_kegiatan')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get();
+
+        $galeriSlides = [];
+        foreach ($kabarGerakan as $item) {
+            foreach ($item->semuaFoto() as $fotoPath) {
+                $galeriSlides[] = [
+                    'url'      => asset('storage/' . $fotoPath),
+                    'judul'    => $item->judul,
+                    'kategori' => $item->kategori,
+                    'lokasi'   => $item->lokasi,
+                    'tanggal'  => $item->tanggal_kegiatan
+                        ? $item->tanggal_kegiatan->translatedFormat('d F Y')
+                        : $item->created_at?->translatedFormat('d F Y'),
+                    'slug'     => $item->slug,
+                ];
+            }
+        }
+
+        return view('landing.index', compact('profil', 'stats', 'kabarGerakan', 'galeriSlides'));
     }
 }
