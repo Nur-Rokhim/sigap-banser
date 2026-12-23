@@ -173,7 +173,12 @@
             <div class="meta-grid">
                 <div class="meta-item">
                     <span class="meta-label">Tujuan / Kepada Yth.</span>
-                    <span class="meta-value">{{ $item->tujuan ?? '-' }}</span>
+                    <span class="meta-value">{!! nl2br(e($item->tujuan ?? '-')) !!}</span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">Lampiran</span>
+                    <span class="meta-value">{{ $item->lampiran ?: '-' }}</span>
                 </div>
 
                 <div class="meta-item">
@@ -232,6 +237,15 @@
                     {{ $item->perihal ?? '-' }}
                 </div>
             </div>
+
+            @if(!empty($item->isi_lampiran))
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-light);">
+                    <span class="meta-label" style="display: block; margin-bottom: 6px;">Isi / Rincian Lampiran</span>
+                    <div style="font-size: 0.94rem; color: var(--ink); line-height: 1.6; background-color: var(--surface-alt); padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                        {!! nl2br(e($item->isi_lampiran)) !!}
+                    </div>
+                </div>
+            @endif
 
             <!-- Rincian Spesifik Sesuai Jenis Surat -->
             @if($jenis === 'SU')

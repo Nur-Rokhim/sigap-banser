@@ -80,29 +80,56 @@
                 <div class="grid-2">
                     <div class="form-group">
                         <label for="tujuan" class="form-label">Tujuan Surat / Kepada Yth. <span class="required">*</span></label>
-                        <input type="text" 
-                               id="tujuan" 
-                               name="tujuan" 
-                               class="form-control @error('tujuan') is-invalid @enderror" 
-                               value="{{ old('tujuan', $suratKeluar->tujuan) }}" 
-                               required>
+                        <textarea id="tujuan"
+                                  name="tujuan"
+                                  rows="3"
+                                  class="form-control @error('tujuan') is-invalid @enderror"
+                                  required>{{ old('tujuan', $suratKeluar->tujuan) }}</textarea>
+                        <div class="form-hint">Dapat diisi lebih dari 1 baris sesuai kebutuhan.</div>
                         @error('tujuan')
                             <div class="form-error">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="form-group">
-                        <label for="tanggal_surat" class="form-label">Tanggal Surat <span class="required">*</span></label>
-                        <input type="date" 
-                               id="tanggal_surat" 
-                               name="tanggal_surat" 
-                               class="form-control @error('tanggal_surat') is-invalid @enderror" 
-                               value="{{ old('tanggal_surat', isset($suratKeluar->tanggal_surat) ? \Carbon\Carbon::parse($suratKeluar->tanggal_surat)->format('Y-m-d') : date('Y-m-d')) }}" 
-                               required>
-                        @error('tanggal_surat')
-                            <div class="form-error">{{ $message }}</div>
-                        @enderror
+                    <div>
+                        <div class="form-group">
+                            <label for="tanggal_surat" class="form-label">Tanggal Surat <span class="required">*</span></label>
+                            <input type="date"
+                                   id="tanggal_surat"
+                                   name="tanggal_surat"
+                                   class="form-control @error('tanggal_surat') is-invalid @enderror"
+                                   value="{{ old('tanggal_surat', isset($suratKeluar->tanggal_surat) ? \Carbon\Carbon::parse($suratKeluar->tanggal_surat)->format('Y-m-d') : date('Y-m-d')) }}"
+                                   required>
+                            @error('tanggal_surat')
+                                <div class="form-error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group" style="margin-top: 12px;">
+                            <label for="lampiran" class="form-label">Lampiran <span style="font-weight:400; color:var(--ink-muted);">(Opsional)</span></label>
+                            <input type="text"
+                                   id="lampiran"
+                                   name="lampiran"
+                                   class="form-control @error('lampiran') is-invalid @enderror"
+                                   value="{{ old('lampiran', $suratKeluar->lampiran) }}"
+                                   placeholder="Contoh: 1 Berkas / 1 Lembar">
+                            @error('lampiran')
+                                <div class="form-error">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="isi_lampiran" class="form-label">Isi / Rincian Lampiran Surat <span style="font-weight:400; color:var(--ink-muted);">(Opsional — dicetak di halaman tersendiri jika diisi)</span></label>
+                    <textarea id="isi_lampiran"
+                              name="isi_lampiran"
+                              rows="3"
+                              class="form-control @error('isi_lampiran') is-invalid @enderror"
+                              placeholder="Isi daftar peserta, susunan acara, jadwal kegiatan, atau keterangan lampiran lainnya...">{{ old('isi_lampiran', $suratKeluar->isi_lampiran) }}</textarea>
+                    @error('isi_lampiran')
+                        <div class="form-error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="form-group">

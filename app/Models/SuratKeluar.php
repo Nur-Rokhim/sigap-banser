@@ -33,6 +33,8 @@ class SuratKeluar extends Model
         'nomor_surat',
         'kode_verifikasi',
         'tujuan',
+        'lampiran',
+        'isi_lampiran',
         'perihal',
         'tgl_surat',
         'status',

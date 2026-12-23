@@ -15,7 +15,7 @@
         }
         @page {
             size: 215mm 330mm portrait;
-            margin: 15mm 20mm 15mm 20mm;
+            margin: 10mm 20mm 15mm 20mm;
         }
         .page {
             width: 100%;
@@ -88,13 +88,13 @@
             font-family: Arial, Helvetica, sans-serif;
         }
         .kop-logo-kanan {
-            width: 95px;
+            width: 112px;
             text-align: center;
             vertical-align: middle;
         }
         .kop-logo-kanan img {
-            max-width: 90px;
-            max-height: 75px;
+            max-width: 108px;
+            max-height: 92px;
             height: auto;
         }
 

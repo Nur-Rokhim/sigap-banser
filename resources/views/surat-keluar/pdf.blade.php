@@ -15,7 +15,7 @@
         }
         @page {
             size: 215mm 330mm portrait;
-            margin: 20mm 20mm 20mm 20mm;
+            margin: 10mm 20mm 18mm 20mm;
         }
         .page {
             width: 100%;
@@ -88,13 +88,13 @@
             font-family: Arial, Helvetica, sans-serif;
         }
         .kop-logo-kanan {
-            width: 95px;
+            width: 112px;
             text-align: center;
             vertical-align: middle;
         }
         .kop-logo-kanan img {
-            max-width: 90px;
-            max-height: 75px;
+            max-width: 108px;
+            max-height: 92px;
             height: auto;
         }
 
@@ -428,7 +428,7 @@
         <tr>
             <td class="meta-label">Lamp</td>
             <td class="meta-colon">:</td>
-            <td>-</td>
+            <td>{{ $surat->lampiran ?: '-' }}</td>
         </tr>
         <tr>
             <td class="meta-label">Hal</td>
@@ -440,7 +440,7 @@
     {{-- 4. TUJUAN KEPADA YTH --}}
     <div class="tujuan-container">
         <div class="yth">Kepada Yth,</div>
-        <div class="nama-penerima">{{ $surat->tujuan ?? 'Kasatkoryon' }}</div>
+        <div class="nama-penerima">{!! nl2br(e($surat->tujuan ?? 'Kasatkoryon')) !!}</div>
     </div>
 
     {{-- 5. SALAM PEMBUKA --}}
@@ -680,5 +680,25 @@
         @endif
     </div>
 </div>
+
+@if(!empty($surat->isi_lampiran))
+    <div style="page-break-before: always;"></div>
+    <div class="page">
+        <div style="margin-bottom: 12px; border-bottom: 1.5px solid #000; padding-bottom: 6px;">
+            <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">
+                LAMPIRAN SURAT {{ strtoupper($surat->jenis->nama ?? 'KELUAR') }}
+            </div>
+            <div style="font-size: 10pt;">
+                Nomor: <strong>{{ $isDraf ? 'DRAF (Menunggu Verifikasi)' : $nomorSurat }}</strong> &bull; Tanggal: {{ $tglFull }}
+            </div>
+            @if(!empty($surat->lampiran))
+                <div style="font-size: 10pt;">Keterangan: {{ $surat->lampiran }}</div>
+            @endif
+        </div>
+        <div style="font-size: 11pt; line-height: 1.45; text-align: justify;">
+            {!! nl2br(e($surat->isi_lampiran)) !!}
+        </div>
+    </div>
+@endif
 </body>
 </html>

@@ -287,7 +287,9 @@ class SuratKeluarController extends Controller
             'surat_masuk_id' => 'nullable|exists:surat_masuk,id',
             'perihal'        => 'required|string|max:255',
             'tgl_surat'      => 'required|date',
-            'tujuan'         => 'nullable|string|max:150',
+            'tujuan'         => 'nullable|string',
+            'lampiran'       => 'nullable|string|max:150',
+            'isi_lampiran'   => 'nullable|string',
         ];
 
         $messages = [
@@ -376,6 +378,8 @@ class SuratKeluarController extends Controller
                 'jenis_surat_id' => $validated['jenis_surat_id'],
                 'surat_masuk_id' => $request->filled('surat_masuk_id') ? (int)$request->input('surat_masuk_id') : null,
                 'tujuan'         => $validated['tujuan'] ?? null,
+                'lampiran'       => $validated['lampiran'] ?? null,
+                'isi_lampiran'   => $validated['isi_lampiran'] ?? null,
                 'perihal'        => $validated['perihal'],
                 'tgl_surat'      => $validated['tgl_surat'],
                 'status'         => 'draf',
@@ -703,7 +707,9 @@ class SuratKeluarController extends Controller
         $this->authorizeSatuanAccess($surat->dibuat_oleh);
 
         $validated = $request->validate([
-            'tujuan'         => 'required|string|max:255',
+            'tujuan'         => 'required|string',
+            'lampiran'       => 'nullable|string|max:150',
+            'isi_lampiran'   => 'nullable|string',
             'tanggal_surat'  => 'required|date',
             'perihal'        => 'required|string',
             'surat_masuk_id' => 'nullable|exists:surat_masuk,id',
@@ -711,6 +717,8 @@ class SuratKeluarController extends Controller
 
         $surat->update([
             'tujuan'         => $validated['tujuan'],
+            'lampiran'       => $validated['lampiran'] ?? null,
+            'isi_lampiran'   => $validated['isi_lampiran'] ?? null,
             'tgl_surat'      => $validated['tanggal_surat'],
             'perihal'        => $validated['perihal'],
             'surat_masuk_id' => $request->filled('surat_masuk_id') ? (int)$request->input('surat_masuk_id') : null,
